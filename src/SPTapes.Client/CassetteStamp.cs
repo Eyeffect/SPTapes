@@ -185,7 +185,9 @@ internal static class CassetteStamp
                 return true;
             }
 
-            tag.Name = null;
+            // Name has the default "" and the raid-end save calls Equals on
+            // it, so a null name breaks the save. Clear to "", not null.
+            tag.Name = string.Empty;
             tag.Color = TagColor;
             return true;
         }

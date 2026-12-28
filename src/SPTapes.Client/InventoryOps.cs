@@ -38,15 +38,22 @@ internal static class InventoryOps
 
             home = SafeContainer(address);
 
+            // Begin must come first: the game pairs the closing event with it,
+            // or it logs "No parent inventory" and ignores the remove.
+            controller.RaiseRemoveEvent(
+                new RemoveItemEventArgs(item, address, CommandStatus.Begin, controller));
+
             var result = address.Remove(item, false);
-            if (result == null || result.Failed)
+            var failed = result == null || result.Failed;
+            controller.RaiseRemoveEvent(
+                new RemoveItemEventArgs(
+                    item, address, failed ? CommandStatus.Failed : CommandStatus.Succeed, controller));
+
+            if (failed)
             {
                 Diag.Once($"[SPTapes] remove failed for item {Short(item)}: {Describe(result)}");
                 return false;
             }
-
-            controller.RaiseRemoveEvent(
-                new RemoveItemEventArgs(item, address, CommandStatus.Succeed, controller));
 
             // The cached inventory pass still holds this item where it used to
             // be, so the next pass must walk again.

@@ -80,6 +80,8 @@ After you add or remove files, restart the SPT server, then the game.
   tags, the mod makes a name from the file name.
 - The label shows the artist above the title. A file with no artist gets one
   larger title line.
+- Latin and Cyrillic text uses a handwriting font. Other scripts, such as
+  Chinese, Japanese, Korean and Vietnamese, use a Windows system font.
 - A track plays for the first 20 minutes at most. The rest is cut off.
 - If you remove a file, new tapes for it are no longer sold. A tape you
   already bought stays in your profile, but it plays silence.

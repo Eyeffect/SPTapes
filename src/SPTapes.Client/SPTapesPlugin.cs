@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace SPTapes.Client;
 
-[BepInPlugin("com.eye.sptapes", "SPTapes", "1.4.1")]
+[BepInPlugin("com.eye.sptapes", "SPTapes", "1.4.2")]
 public class SPTapesPlugin : BasePlugin
 {
     internal static ConfigEntry<bool> PlayFallback;

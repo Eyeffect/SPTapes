@@ -543,12 +543,14 @@ internal static class HeldTapeState
 
     private static void ClearTagForce(Item item)
     {
-        if (GetTag(item) == null)
+        // The game treats Tag.Name as "" by default and calls Equals on it when
+        // it saves the profile, so null breaks the save. Clear to "", not null.
+        if (string.IsNullOrEmpty(GetTag(item)))
         {
             return;
         }
 
-        item.Upd.Tag.Name = null;
+        item.Upd.Tag.Name = string.Empty;
     }
 
     private static bool ClearTag(Item item)
@@ -558,7 +560,7 @@ internal static class HeldTapeState
             return false;
         }
 
-        item.Upd.Tag.Name = null;
+        item.Upd.Tag.Name = string.Empty;
         return true;
     }
 

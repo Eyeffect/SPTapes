@@ -20,6 +20,9 @@ internal sealed class LabelGlyph
     public int Ox;
     public int Oy;
     public float Advance;
+
+    /// <summary>Alpha bitmap of a glyph that is not in the baked atlas, or null.</summary>
+    public byte[] Bitmap;
 }
 
 /// <summary>
@@ -477,18 +480,13 @@ internal static class LabelTexture
 
     private static bool TryGlyph(char c, out LabelGlyph glyph)
     {
-        if (_glyphs == null)
-        {
-            return NoGlyph(c, out glyph);
-        }
-
-        if (_glyphs.TryGetValue(c, out glyph))
+        if (_glyphs != null && _glyphs.TryGetValue(c, out glyph))
         {
             return true;
         }
 
         // Typographic characters that are not in the atlas fall back to a
-        // plain look-alike, then to the question mark.
+        // plain look-alike.
         var mapped = c switch
         {
             '\u00A0' => ' ',
@@ -496,10 +494,22 @@ internal static class LabelTexture
             '\u201C' or '\u201D' => '"',
             '\u2010' or '\u2011' or '\u2012' or '\u2013' or '\u2014' => '-',
             '\u2026' => '.',
-            _ => '?'
+            _ => '\0'
         };
 
-        return NoGlyph(mapped, out glyph);
+        if (mapped != '\0' && _glyphs != null && _glyphs.TryGetValue(mapped, out glyph))
+        {
+            return true;
+        }
+
+        // Characters outside the baked atlas, for example Chinese, Japanese
+        // and Korean, come from a Windows system font on demand.
+        if (LabelFontFallback.TryGet(c, out glyph))
+        {
+            return true;
+        }
+
+        return NoGlyph('?', out glyph);
     }
 
     private static bool NoGlyph(char mapped, out LabelGlyph fallback)
@@ -707,7 +717,17 @@ internal static class LabelTexture
 
     private static float Alpha(LabelGlyph glyph, int localX, int localY)
     {
-        if (_atlas == null || localX < 0 || localY < 0 || localX >= glyph.W || localY >= glyph.H)
+        if (localX < 0 || localY < 0 || localX >= glyph.W || localY >= glyph.H)
+        {
+            return 0f;
+        }
+
+        if (glyph.Bitmap != null)
+        {
+            return glyph.Bitmap[localY * glyph.W + localX] / 255f;
+        }
+
+        if (_atlas == null)
         {
             return 0f;
         }
